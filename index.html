@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 시작 홈페이지</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans KR',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh}
+  .wrap{max-width:780px;margin:0 auto;padding:2rem 1rem}
+  #clock{font-size:52px;font-weight:500;letter-spacing:-2px;text-align:center}
+  #date-str{font-size:15px;color:#666;text-align:center;margin-top:6px;margin-bottom:2rem}
+  .card{background:#fff;border:1px solid #e8e8e4;border-radius:14px;padding:1.25rem}
+  .label{font-size:11px;color:#999;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .weather-main{display:flex;align-items:center;gap:14px}
+  .w-icon{font-size:48px;line-height:1}
+  .temp-big{font-size:40px;font-weight:500}
+  .w-desc{font-size:14px;color:#666;margin-top:2px}
+  .weather-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .meta-item{background:#f7f7f5;border-radius:8px;padding:8px 10px}
+  .meta-val{font-size:15px;font-weight:500}
+  .meta-lbl{font-size:11px;color:#999;margin-top:1px}
+  .forecast{display:flex;gap:7px;margin-top:12px;overflow-x:auto}
+  .fc-item{flex:1;min-width:52px;background:#f7f7f5;border-radius:8px;padding:8px 6px;text-align:center}
+  .fc-day{font-size:11px;color:#999}
+  .fc-ico{font-size:18px;margin:4px 0}
+  .fc-t{font-size:13px;font-weight:500}
+  .fc-tl{font-size:11px;color:#999}
+  .summary-row{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .sum-item .s-lbl{font-size:13px;color:#999}
+  .sum-item .s-val{font-size:20px;font-weight:500}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{font-size:13px;padding:5px 13px;border-radius:20px;border:1px solid #e0e0da;background:transparent;color:#888;cursor:pointer;transition:.15s}
+  .tab:hover{background:#f0f0ec}
+  .tab.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+  .news-list{display:flex;flex-direction:column;gap:11px}
+  .news-item{border-left:2px solid #e0e0da;padding-left:10px;cursor:pointer;transition:.15s}
+  .news-item:hover{border-left-color:#888}
+  .news-cat{font-size:11px;font-weight:500;color:#999;margin-bottom:2px;text-transform:uppercase;letter-spacing:.04em}
+  .news-title{font-size:14px;line-height:1.45}
+  .news-time{font-size:11px;color:#bbb;margin-top:2px}
+  .loading{font-size:13px;color:#aaa;padding:8px 0}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="clock">--:--:--</div>
+  <div id="date-str">로딩 중...</div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="label">서울 날씨</div>
+      <div class="loading" id="w-loading">날씨 정보를 불러오는 중...</div>
+      <div id="w-content" style="display:none">
+        <div class="weather-main">
+          <div class="w-icon" id="w-icon">☀️</div>
+          <div>
+            <div class="temp-big"><span id="w-temp">--</span>°C</div>
+            <div class="w-desc" id="w-desc">--</div>
+          </div>
+        </div>
+        <div class="weather-meta">
+          <div class="meta-item"><div class="meta-val" id="w-feels">--</div><div class="meta-lbl">체감온도</div></div>
+          <div class="meta-item"><div class="meta-val" id="w-humid">--</div><div class="meta-lbl">습도</div></div>
+          <div class="meta-item"><div class="meta-val" id="w-wind">--</div><div class="meta-lbl">풍속</div></div>
+          <div class="meta-item"><div class="meta-val" id="w-vis">--</div><div class="meta-lbl">가시거리</div></div>
+        </div>
+        <div class="forecast" id="forecast"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">시장 현황</div>
+      <div class="summary-row">
+        <div class="sum-item"><div class="s-lbl">코스피</div><div class="s-val" id="kospi">--</div></div>
+        <div class="sum-item"><div class="s-lbl">달러/원</div><div class="s-val" id="usdkrw">--</div></div>
+        <div class="sum-item"><div class="s-lbl">비트코인 (USD)</div><div class="s-val" id="btc">--</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">주요 뉴스</div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-cat="all">전체</button>
+      <button class="tab" data-cat="politics">정치</button>
+      <button class="tab" data-cat="economy">경제</button>
+      <button class="tab" data-cat="tech">IT</button>
+      <button class="tab" data-cat="world">국제</button>
+      <button class="tab" data-cat="sports">스포츠</button>
+    </div>
+    <div class="news-list" id="news-list">
+      <div class="loading">뉴스를 불러오는 중...</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── 시계 ──────────────────────────────────────────
+const days = ['일','월','화','수','목','금','토'];
+function tick(){
+  const n = new Date(), p = x => String(x).padStart(2,'0');
+  document.getElementById('clock').textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+  document.getElementById('date-str').textContent = `${n.getFullYear()}년 ${n.getMonth()+1}월 ${n.getDate()}일 (${days[n.getDay()]})`;
+}
+tick(); setInterval(tick, 1000);
+
+// ── 날씨 (Open-Meteo, 무료 API) ───────────────────
+const WI = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️',99:'⛈️'};
+const WD = {0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'이슬비',53:'이슬비',55:'이슬비',61:'비',63:'비',65:'강한 비',71:'눈',73:'눈',75:'강한 눈',80:'소나기',81:'소나기',82:'강한 소나기',95:'뇌우',99:'강한 뇌우'};
+const DN = ['오늘','내일','모레'];
+
+async function loadWeather(){
+  try{
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,visibility&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul&forecast_days=5');
+    const d = await r.json(), c = d.current, wc = c.weather_code;
+    document.getElementById('w-icon').textContent = WI[wc]||'🌡️';
+    document.getElementById('w-temp').textContent = Math.round(c.temperature_2m);
+    document.getElementById('w-desc').textContent = WD[wc]||'--';
+    document.getElementById('w-feels').textContent = Math.round(c.apparent_temperature)+'°C';
+    document.getElementById('w-humid').textContent = Math.round(c.relative_humidity_2m)+'%';
+    document.getElementById('w-wind').textContent = (Math.round(c.wind_speed_10m*10/36)/10)+' m/s';
+    document.getElementById('w-vis').textContent = Math.round((c.visibility||10000)/1000)+' km';
+    document.getElementById('forecast').innerHTML = d.daily.time.slice(0,5).map((t,i)=>`
+      <div class="fc-item">
+        <div class="fc-day">${DN[i]||t.slice(5)}</div>
+        <div class="fc-ico">${WI[d.daily.weather_code[i]]||'🌡️'}</div>
+        <div class="fc-t">${Math.round(d.daily.temperature_2m_max[i])}°</div>
+        <div class="fc-tl">${Math.round(d.daily.temperature_2m_min[i])}°</div>
+      </div>`).join('');
+    document.getElementById('w-loading').style.display='none';
+    document.getElementById('w-content').style.display='block';
+  }catch(e){
+    document.getElementById('w-loading').textContent='날씨 정보를 불러올 수 없습니다.';
+  }
+}
+loadWeather();
+
+// ── 시장 (CoinGecko 무료 API — BTC만, 코스피/환율은 CORS 제한으로 직접 표기) ──
+async function loadMarket(){
+  try{
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+    const d = await r.json();
+    document.getElementById('btc').textContent = '$' + d.bitcoin.usd.toLocaleString();
+  }catch(e){
+    document.getElementById('btc').textContent = '불러오기 실패';
+  }
+  // 코스피·환율은 브라우저 CORS 제한으로 직접 호출 불가 → 안내 문구
+  document.getElementById('kospi').textContent = '증권사 앱 확인';
+  document.getElementById('usdkrw').textContent = '네이버 환율 확인';
+}
+loadMarket();
+
+// ── 뉴스 (샘플 데이터 — RSS 연동은 서버 필요) ────
+const NEWS = {
+  all:[
+    {cat:'정치',title:'국회, 추경안 본회의 처리 일정 논의 착수',time:'13분 전',url:'https://news.naver.com'},
+    {cat:'경제',title:'한국은행, 기준금리 동결 결정... 시장 반응은?',time:'41분 전',url:'https://news.naver.com'},
+    {cat:'IT',title:'삼성전자, 차세대 AI 반도체 양산 돌입 선언',time:'1시간 전',url:'https://news.naver.com'},
+    {cat:'국제',title:'미중 무역협상 재개... 관세 완화 신호',time:'2시간 전',url:'https://news.naver.com'},
+    {cat:'스포츠',title:'손흥민, 시즌 15골 달성... 팀 승리 이끌어',time:'3시간 전',url:'https://news.naver.com'},
+    {cat:'경제',title:'4월 소비자물가 2.1% 상승, 안정세 지속',time:'4시간 전',url:'https://news.naver.com'},
+  ],
+  politics:[{cat:'정치',title:'국회, 추경안 본회의 처리 일정 논의 착수',time:'13분 전',url:'https://news.naver.com'},{cat:'정치',title:'여야, 민생법안 패스트트랙 처리 합의',time:'2시간 전',url:'https://news.naver.com'}],
+  economy:[{cat:'경제',title:'한국은행, 기준금리 동결 결정',time:'41분 전',url:'https://news.naver.com'},{cat:'경제',title:'4월 소비자물가 2.1% 상승',time:'4시간 전',url:'https://news.naver.com'},{cat:'경제',title:'원/달러 환율 1,380원대 유지',time:'5시간 전',url:'https://news.naver.com'}],
+  tech:[{cat:'IT',title:'삼성전자, 차세대 AI 반도체 양산 돌입',time:'1시간 전',url:'https://news.naver.com'},{cat:'IT',title:'카카오, AI 기반 검색 서비스 베타 출시',time:'3시간 전',url:'https://news.naver.com'}],
+  world:[{cat:'국제',title:'미중 무역협상 재개... 관세 완화 신호',time:'2시간 전',url:'https://news.naver.com'},{cat:'국제',title:'유럽연합, AI 규제 가이드라인 최종안 발표',time:'5시간 전',url:'https://news.naver.com'}],
+  sports:[{cat:'스포츠',title:'손흥민, 시즌 15골 달성... 팀 승리 이끌어',time:'3시간 전',url:'https://news.naver.com'},{cat:'스포츠',title:'프로야구, 두산 vs LG 주말 더블헤더 예정',time:'4시간 전',url:'https://news.naver.com'}]
+};
+
+function renderNews(cat){
+  document.getElementById('news-list').innerHTML = (NEWS[cat]||NEWS.all).map(n=>`
+    <div class="news-item" onclick="window.open('${n.url}','_blank')">
+      <div class="news-cat">${n.cat}</div>
+      <div class="news-title">${n.title}</div>
+      <div class="news-time">${n.time}</div>
+    </div>`).join('');
+}
+renderNews('all');
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('.tab'); if(!b) return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  b.classList.add('active');
+  renderNews(b.dataset.cat);
+});
+</script>
+</body>
+</html>
